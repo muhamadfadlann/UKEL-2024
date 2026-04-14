@@ -19,54 +19,54 @@ class UserController extends Controller
         return view('users.index', compact('users'));
     }
 
-    public function login(){
+    public function login()
+    {
         return view('login-page');
     }
 
-    public function loginAuth(Request $request){
-        // dd($request->all());
-        $request->validate([
-            'email' => 'required',
-            'password' => 'required',
-        ]);
-
-
-
-        $user = $request->only(['email','password']);
-
-        if(auth()->attempt($user)){
-            return redirect()->route('home');
-        }else{
-            return redirect()->back();
-        }
-
-        
-    }
-
-    public function register(){
-        return view('register');
-    }
-
-    public function createUser(Request $request){
-    
+    public function loginAuth(Request $request)
+    {
         $request->validate([
             'email' => 'required|email',
             'password' => 'required',
         ]);
-        
-            $user=User::create([
-                'email' => $request->email,
-                'password' => Hash::make($request->password),
-                'role' => 'GUEST',
-            ]);
 
-            Auth::login($user);
-            return redirect()->route('home')->with('success', 'Akun berhasil dibuat.');
+        if (Auth::attempt($request->only('email', 'password'))) {
+            return redirect()->route('home');
+        } else {
+            return redirect()->back()->with('failed', 'Email atau password salah');
+        }
+    }
+
+    public function register()
+    {
+        return view('register');
+    }
+
+    public function createUser(Request $request)
+    {
+
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email',
+            'password' => 'required|min:6',
+        ]);
+
+        $user = User::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => Hash::make($request->password),
+            'role' => 'GUEST',
+        ]);
+
+        Auth::login($user);
+        return redirect()->route('home')->with('success', 'Akun berhasil dibuat.');
     }
 
 
-    public function logout(){
-        auth()->logout();
+    public function logout()
+    {
+        Auth::logout();
         return redirect()->route('login');
     }
 
@@ -83,7 +83,7 @@ class UserController extends Controller
      */
     public function store(Request $request)
     {
-        
+
         $request->validate([
             'email' => 'required|email',
             'password' => 'required',
@@ -107,14 +107,15 @@ class UserController extends Controller
         //
     }
 
-    public function reset($id){
-        
+    public function reset($id)
+    {
+
         $user = User::find($id);
 
         $email = $user->email;
         $password = explode('@', $email)[0];
-       
-        $user=User::where('id', $id)->update([
+
+        $user = User::where('id', $id)->update([
             'password' => Hash::make($password),
         ]);
         return redirect()->route('home.akun')->with('success', 'Password reset successfully');

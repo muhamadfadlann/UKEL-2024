@@ -2,143 +2,83 @@
 @section('content')
 <script src="https://cdn.jsdelivr.net/npm/echarts@5"></script>
 
-<body>
-<div class="col-md-12">
-    <h1 class="text-center">Grafik Report dan Response</h1>
-    <div class="col-md-8 col-md-offset-2">
-        <div class="col-xl-6">
-            <div class="card">
-                <div class="card-body">
-                    <div class="chart-container">
-                        <div class="chart has-fixed-height" id="bars_basic" style="width: 100%; height: 400px;"></div>
-                    </div>
-                </div>
-            </div>
-        </div>
+<div style="font-family: Arial, sans-serif; padding: 2rem 1.5rem;">
+
+  {{-- Label judul kecil --}}
+  <p style="font-size: 13px; color: #888; margin: 0 0 1.5rem; letter-spacing: 0.05em; text-transform: uppercase; font-weight: 500;">
+    Grafik report dan response
+  </p>
+
+  {{-- Metric cards --}}
+  <div style="display: flex; gap: 12px; margin-bottom: 2rem;">
+    <div style="background: #f8f9fa; border-radius: 8px; padding: 1rem; flex: 1;">
+      <p style="font-size: 12px; color: #888; margin: 0 0 4px;">Report count</p>
+      <p style="font-size: 24px; font-weight: 500; color: #1a1a1a; margin: 0;">{{ $report_count }}</p>
     </div>
+    <div style="background: #f8f9fa; border-radius: 8px; padding: 1rem; flex: 1;">
+      <p style="font-size: 12px; color: #888; margin: 0 0 4px;">Response count</p>
+      <p style="font-size: 24px; font-weight: 500; color: #1a1a1a; margin: 0;">{{ $response_count }}</p>
+    </div>
+  </div>
+
+  {{-- Chart --}}
+  <div id="bars_basic" style="width: 100%; height: 320px;"></div>
+
+  {{-- Legend --}}
+  <div style="display: flex; gap: 16px; margin-top: 1rem; font-size: 12px; color: #888;">
+    <span style="display: flex; align-items: center; gap: 6px;">
+      <span style="width: 10px; height: 10px; border-radius: 2px; background: #1a1a1a;"></span>
+      Report count
+    </span>
+    <span style="display: flex; align-items: center; gap: 6px;">
+      <span style="width: 10px; height: 10px; border-radius: 2px; background: #888; border: 1px dashed #888;"></span>
+      Response count
+    </span>
+  </div>
 </div>
 
-<script type="text/javascript">
-    var bars_basic_element = document.getElementById('bars_basic');
-    if (bars_basic_element) {
-        var bars_basic = echarts.init(bars_basic_element);
-        bars_basic.setOption({
-            title: {
-                text: 'Grafik Report dan Response', // Judul chart
-                left: 'center',
-                textStyle: {
-                    fontSize: 18,
-                    fontWeight: 'bold'
-                }
-            },
-            color: ['#3398DB'],
-            tooltip: {
-                trigger: 'axis',
-                axisPointer: {
-                    type: 'shadow'
-                }
-            },
-            grid: {
-                left: '3%',
-                right: '4%',
-                bottom: '3%',
-                containLabel: true
-            },
-            xAxis: [
-                {
-                    type: 'category',
-                    data: ['Report Count', 'Response Count'],
-                    axisTick: {
-                        alignWithLabel: true
-                    }
-                }
-            ],
-            yAxis: [
-                {
-                    type: 'value'
-                }
-            ],
-            series: [
-                {
-                    name: 'Total Count',
-                    type: 'bar',
-                    barWidth: '20%',
-                    data: [
-                        {{$report_count}}, // Data untuk Report Count
-                        {{$response_count}} // Data untuk Response Count
-                    ]
-                }
-            ]
-        });
-
-        // Resize chart to fit container
-        bars_basic.resize();
-    }
+<script>
+  var el = document.getElementById('bars_basic');
+  if (el) {
+    var chart = echarts.init(el);
+    chart.setOption({
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: { type: 'shadow' },
+        backgroundColor: '#fff',
+        borderColor: 'rgba(0,0,0,0.1)',
+        borderWidth: 1,
+        textStyle: { color: '#333', fontSize: 13 }
+      },
+      grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
+      xAxis: [{
+        type: 'category',
+        data: ['Report count', 'Response count'],
+        axisTick: { show: false },
+        axisLine: { show: false },
+        axisLabel: { color: '#888', fontSize: 13 }
+      }],
+      yAxis: [{
+        type: 'value',
+        splitLine: { lineStyle: { color: 'rgba(0,0,0,0.06)', type: 'dashed' } },
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: { color: '#888', fontSize: 12 }
+      }],
+      series: [{
+        name: 'Total',
+        type: 'bar',
+        barWidth: '28%',
+        itemStyle: {
+          borderRadius: [4, 4, 0, 0],
+          color: function(params) {
+            return params.dataIndex === 0 ? '#1a1a1a' : '#888';
+          }
+        },
+        data: [{{ $report_count }}, {{ $response_count }}]
+      }]
+    });
+    window.addEventListener('resize', function() { chart.resize(); });
+  }
 </script>
-
-<style>
-    /* Styling untuk halaman secara keseluruhan */
-    body {
-        font-family: Arial, sans-serif;
-        background-color: #f8f9fa; /* Warna latar belakang */
-        margin: 0;
-        padding: 0;
-    }
-
-    /* Styling untuk heading */
-    h1.text-center {
-        font-size: 2rem;
-        font-weight: bold;
-        color: #343a40; /* Warna teks */
-        margin-bottom: 20px;
-    }
-
-    /* Styling container untuk chart */
-    .chart-container {
-        padding: 20px;
-        border: 1px solid #e3e6f0;
-        border-radius: 10px;
-        background-color: #ffffff; /* Warna latar kartu */
-        box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1); /* Bayangan */
-    }
-
-    /* Styling untuk elemen chart */
-    .chart {
-        border-radius: 8px;
-        overflow: hidden;
-    }
-
-    /* Styling untuk card */
-    .card {
-        border: none;
-        border-radius: 10px;
-        overflow: hidden;
-        margin: 20px 0;
-        background-color: #ffffff; /* Warna latar */
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Bayangan */
-    }
-
-    .card-body {
-        padding: 20px;
-    }
-
-    /* Ukuran kolom agar responsive */
-    .col-xl-6 {
-        max-width: 600px;
-        margin: 0 auto; /* Center the card */
-    }
-
-    /* Grid responsif untuk semua ukuran layar */
-    @media (max-width: 768px) {
-        .col-xl-6 {
-            padding: 40px;
-        }
-
-        h1.text-center {
-            font-size: 1.5rem;
-        }
-    }
-</style>
-
-
 @endsection

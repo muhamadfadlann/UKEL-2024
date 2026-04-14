@@ -1,164 +1,156 @@
 @extends('templates.app')
 
 @section('content')
-<div class="container min-h-screen d-flex align-items-center justify-content-center py-5">
-    <div class="col-12 col-md-6 col-lg-4">
-        <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
-            <div class="card-body p-5">
-                @if (Session::get('failed'))
-                    <div class="alert alert-danger animate__animated animate__shakeX">
-                        <i class="fas fa-exclamation-circle me-2"></i>
-                        {{Session('failed')}}
+    <div class="container min-h-screen d-flex align-items-center justify-content-center py-5">
+        <div class="col-12 col-md-6 col-lg-4">
+            <h2 class="fw-bold text-center mb-4" style="letter-spacing: 0.5px;">
+                Register
+            </h2>
+
+            <div
+                style="background: var(--bs-white); border: 0.5px solid rgba(0,0,0,0.1); border-radius: 12px; padding: 2rem;">
+
+                {{-- Brand --}}
+                <div class="d-flex align-items-center gap-2 mb-4">
+                    <div class="border rounded-2 d-flex align-items-center justify-content-center bg-dark"
+                        style="width: 24px; height: 24px; flex-shrink: 0;">
+                        <i class="bi bi-box-seam text-white" style="font-size: 0.6rem;"></i>
                     </div>
-                @endif
-                
-                <div class="text-center mb-4">
-                    <i class="fas fa-user-circle text-primary mb-3" style="font-size: 4rem;"></i>
-                    <h2 class="fw-bold">Register Now</h2>
-                    <p class="text-muted">Create Your Account</p>
+                    <span class="text-dark fw-medium" style="font-size: 0.85rem;">UKEL</span>
                 </div>
 
-                <form action="{{route('register.store')}}" method="POST" class="login-form">
+                {{-- Alert --}}
+                @if (Session::get('failed'))
+                    <div class="d-flex align-items-center gap-2 mb-3 px-3 py-2"
+                        style="background: #fff0f0; border: 0.5px solid #f5c2c2; border-radius: 8px; font-size: 0.8rem; color: #a32d2d;">
+                        <i class="bi bi-exclamation-circle" style="font-size: 0.85rem;"></i>
+                        {{ Session::get('failed') }}
+                    </div>
+                @endif
+
+                {{-- Heading --}}
+                <p class="fw-medium mb-1" style="font-size: 0.875rem;">Buat akun baru</p>
+                <p class="text-secondary mb-4" style="font-size: 0.775rem;">Isi data berikut untuk mendaftar</p>
+
+                <form action="{{ route('register.store') }}" method="POST" class="register-form">
                     @csrf
-                    <div class="form-group mb-4">
-                        <div class="input-group input-group-lg">
-                            <span class="input-group-text bg-light border-0">
-                                <i class="fas fa-envelope text-primary"></i>
-                            </span>
-                            <input type="email" 
-                                   class="form-control form-control-lg border-0 bg-light" 
-                                   name="email" 
-                                   id="email" 
-                                   placeholder="Create your email"
-                                   required>
+
+                    {{-- Nama --}}
+                    <div class="mb-3">
+                        <div class="form-label" style="font-size: 0.7rem; color: #6c757d; letter-spacing: 0.04em;">Nama
+                        </div>
+                        <div class="d-flex align-items-center gap-2 px-3 py-2 ukel-input">
+                            <i class="bi bi-person text-secondary" style="font-size: 0.85rem;"></i>
+                            <input type="text" name="name" id="name" placeholder="Masukkan nama" required
+                                class="border-0 bg-transparent w-100"
+                                style="outline: none; font-size: 0.85rem; color: inherit;">
                         </div>
                     </div>
 
-                    <div class="form-group mb-4">
-                        <div class="input-group input-group-lg">
-                            <span class="input-group-text bg-light border-0">
-                                <i class="fas fa-lock text-primary"></i>
-                            </span>
-                            <input type="password" 
-                                   class="form-control form-control-lg border-0 bg-light" 
-                                   name="password" 
-                                   id="password" 
-                                   placeholder="Create your password"
-                                   required>
-                            <span class="input-group-text bg-light border-0 toggle-password" style="cursor: pointer;">
-                                <i class="fas fa-eye text-primary"></i>
+                    {{-- Email --}}
+                    <div class="mb-3">
+                        <div class="form-label" style="font-size: 0.7rem; color: #6c757d; letter-spacing: 0.04em;">Email
+                        </div>
+                        <div class="d-flex align-items-center gap-2 px-3 py-2 ukel-input">
+                            <i class="bi bi-envelope text-secondary" style="font-size: 0.85rem;"></i>
+                            <input type="email" name="email" id="email" placeholder="nama@email.com" required
+                                class="border-0 bg-transparent w-100"
+                                style="outline: none; font-size: 0.85rem; color: inherit;">
+                        </div>
+                    </div>
+
+                    {{-- Password --}}
+                    <div class="mb-4">
+                        <div class="form-label" style="font-size: 0.7rem; color: #6c757d; letter-spacing: 0.04em;">Kata
+                            sandi</div>
+                        <div class="d-flex align-items-center gap-2 px-3 py-2 ukel-input">
+                            <i class="bi bi-lock text-secondary" style="font-size: 0.85rem;"></i>
+                            <input type="password" name="password" id="password" placeholder="Buat kata sandi" required
+                                class="border-0 bg-transparent w-100"
+                                style="outline: none; font-size: 0.85rem; color: inherit;">
+                            <span class="toggle-password" style="cursor: pointer; color: #adb5bd; font-size: 0.85rem;">
+                                <i class="bi bi-eye"></i>
                             </span>
                         </div>
                     </div>
 
-                    <button type="submit" class="btn btn-primary btn-lg w-100 mb-3">
-                        <i class="fas fa-sign-in-alt me-2"></i>Create Your Account
+                    {{-- Button --}}
+                    <button type="submit" class="btn-ukel-primary w-100 mb-3">
+                        <i class="bi bi-person-plus me-2" style="font-size: 0.8rem;"></i>Buat Akun
                     </button>
+
+                    <hr style="border-color: rgba(0,0,0,0.08); margin: 1rem 0;">
+
+                    <p class="text-center mb-0" style="font-size: 0.75rem; color: #adb5bd;">
+                        Sudah punya akun?
+                        <a href="{{ route('login') }}" class="text-secondary text-decoration-none"
+                            style="font-size: 0.75rem;">Masuk di sini</a>
+                    </p>
+
                 </form>
             </div>
+
         </div>
     </div>
-</div>
 @endsection
 
 @push('style')
-<style>
-/* Import Font Awesome and Animate.css */
-@import url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css');
-@import url('https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css');
+    <style>
+        .ukel-input {
+            background: #f8f9fa;
+            border: 0.5px solid rgba(0, 0, 0, 0.12);
+            border-radius: 8px;
+            transition: border-color 0.15s;
+        }
 
-/* Custom Styles */
-.card {
-    backdrop-filter: blur(10px);
-    background: rgba(255, 255, 255, 0.95);
-    transition: transform 0.3s ease;
-}
+        .ukel-input:focus-within {
+            border-color: rgba(0, 0, 0, 0.35);
+            background: #fff;
+        }
 
-.card:hover {
-    transform: translateY(-5px);
-}
+        .ukel-input input::placeholder {
+            color: #adb5bd;
+        }
 
-.form-control:focus {
-    box-shadow: none;
-    border-color: #0d6efd;
-    background: white !important;
-}
+        .btn-ukel-primary {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 16px;
+            font-size: 0.825rem;
+            font-weight: 500;
+            background: #212529;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: opacity 0.15s;
+        }
 
-.input-group-text {
-    transition: all 0.3s ease;
-}
+        .btn-ukel-primary:hover {
+            opacity: 0.85;
+        }
+    </style>
 
-.input-group:focus-within .input-group-text {
-    background: white !important;
-    color: #0d6efd;
-}
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const toggle = document.querySelector('.toggle-password');
+            const pwInput = document.querySelector('#password');
 
-.btn-primary {
-    background: linear-gradient(45deg, #0d6efd, #0099ff);
-    border: none;
-    transition: all 0.3s ease;
-}
+            toggle.addEventListener('click', function () {
+                const isPassword = pwInput.getAttribute('type') === 'password';
+                pwInput.setAttribute('type', isPassword ? 'text' : 'password');
+                const icon = this.querySelector('i');
+                icon.classList.toggle('bi-eye');
+                icon.classList.toggle('bi-eye-slash');
+            });
 
-.btn-primary:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(13, 110, 253, 0.4);
-}
-
-/* Input Animation */
-.form-control {
-    transition: all 0.3s ease;
-}
-
-.form-control:focus {
-    transform: translateX(5px);
-}
-
-/* Loading Animation for Button */
-.btn-primary:active {
-    transform: scale(0.95);
-}
-
-/* Custom Animation for Card Load */
-.card {
-    animation: fadeInUp 0.5s ease;
-}
-
-@keyframes fadeInUp {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-</style>
-
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Toggle Password Visibility
-    const togglePassword = document.querySelector('.toggle-password');
-    const passwordInput = document.querySelector('#password');
-    
-    togglePassword.addEventListener('click', function() {
-        const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
-        passwordInput.setAttribute('type', type);
-        
-        // Toggle eye icon
-        const eyeIcon = this.querySelector('i');
-        eyeIcon.classList.toggle('fa-eye');
-        eyeIcon.classList.toggle('fa-eye-slash');
-    });
-
-    // Add loading state to button on form submit
-    const form = document.querySelector('.login-form');
-    const submitBtn = form.querySelector('button[type="submit"]');
-    
-    form.addEventListener('submit', function() {
-        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Loading...';
-        submitBtn.disabled = true;
-    });
-});
-</script>
+            const form = document.querySelector('.register-form');
+            const submitBtn = form.querySelector('button[type="submit"]');
+            form.addEventListener('submit', function () {
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span>Memuat...';
+                submitBtn.disabled = true;
+            });
+        });
+    </script>
 @endpush

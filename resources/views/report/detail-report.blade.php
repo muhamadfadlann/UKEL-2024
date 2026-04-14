@@ -1,138 +1,112 @@
 @extends('templates.app')
-
-@push('styles')
-<style>
-    .card-img-top {
-        transition: transform 0.3s ease-in-out;
-    }
-    .card-img-top:hover {
-        transform: scale(1.05);
-    }
-
-    .comment-card {
-        opacity: 0;
-        animation: fadeInUp 0.6s forwards;
-    }
-
-    @keyframes fadeInUp {
-        from {
-            opacity: 0;
-            transform: translateY(20px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-
-    .comment-form {
-        transition: all 0.3s ease;
-    }
-    .comment-form:hover {
-        box-shadow: 0 0 15px rgba(0,0,0,0.1);
-        transform: translateY(-5px);
-    }
-</style>
-@endpush
-
 @section('content')
+
 <div class="container py-5">
-    <div class="row g-4">
-        <div class="col-12">
-            <div class="card border-0 shadow-lg overflow-hidden">
-                <img src="{{ asset('assets/images/' . (old('image', $report->image) ?? 'default.jpg')) }}" 
-                     class="card-img-top img-fluid" 
-                     alt="Image of {{ old('name', $report->name) ?? 'No Name' }}" 
-                     style="height: 400px; object-fit: cover;">
-                <div class="card-body p-4">
-                    <h2 class="card-title mb-3 fw-bold">{{ old('name', $report->description) ?? 'Nama tidak tersedia' }} 🔍</h2>
-                    <div class="row g-3">
-                        <div class="col-md-6">
-                            <p class="mb-2"><strong>Penulis:</strong> {{ old('user', $report->user->email) ?? 'Penulis tidak tersedia' }} 👤</p>
-                            <p class="mb-2"><strong>Tanggal:</strong> {{ old('date', $report->created_at->format('Y-m-d')) ?? 'Tanggal tidak tersedia' }} 📅</p>
-                        </div>
-                        <div class="col-md-6">
-                            <p class="mb-2"><strong>Type:</strong> {{ old('type', $report->type) ?? 'Tidak diketahui' }} 🏷️</p>
-                            <p class="mb-2">
-                                <strong>Status:</strong> 
-                                <span class="badge {{ $report->response?->response_status == 'DONE' ? 'bg-success' : ($report->response?->response_status == 'REJECTED' ? 'bg-danger' : ($report->response?->response_status == 'ON_PROGRESS' ? 'bg-primary' : 'bg-warning')) }}">
-                                    {{ ucfirst($report->response?->response_status) }}
-                                </span>
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
 
-    <div class="container mt-5">
-        <h2 class="text-center mb-4">Komentar 💬</h2>
-        
-        <div class="row g-4">
-            <div class="col-12">
-                @forelse ($comments as $index => $comment)
-                <div class="card comment-card border-0 shadow-sm mb-3" style="animation-delay: {{ $index * 0.1 }}s">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center mb-2">
-                            <h5 class="card-title mb-0 me-2">{{ $comment['user']['email'] }}</h5>
-                            <small class="text-muted">{{ $comment->created_at->diffForHumans() }}</small>
-                        </div>
-                        <p class="card-text">{{ $comment->comment }}</p>
-                    </div>
-                </div>
-                @empty
-                <div class="alert alert-info text-center" role="alert">
-                    Belum ada komentar 🤷‍♀️
-                </div>
-                @endforelse
-            </div>
+      {{-- Gambar --}}
+      <div class="rounded-3 overflow-hidden border mb-4" style="height:360px;">
+        <img src="{{ asset('assets/images/' . (old('image', $report->image) ?? 'default.jpg')) }}"
+             class="w-100 h-100"
+             alt="{{ old('name', $report->name) ?? 'Gambar laporan' }}"
+             style="object-fit:cover;">
+      </div>
+
+      {{-- Meta info --}}
+      <div class="border rounded-3 p-4 bg-white mb-4">
+        <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
+          <div>
+            <p class="mb-1 fw-medium text-dark" style="font-size:0.95rem;">
+              {{ old('name', $report->description) ?? 'Deskripsi tidak tersedia' }}
+            </p>
+            <p class="mb-0 text-secondary" style="font-size:0.8rem;">
+              {{ old('type', $report->type) ?? 'Tidak diketahui' }}
+            </p>
+          </div>
+          {{-- Status badge --}}
+          @php
+            $status = $report->response?->response_status;
+            $badgeClass = match($status) {
+              'DONE'        => 'text-success',
+              'REJECTED'    => 'text-danger',
+              'ON_PROGRESS' => 'text-warning',
+              default       => 'text-secondary',
+            };
+            $badgeLabel = match($status) {
+              'DONE'        => 'Selesai',
+              'REJECTED'    => 'Ditolak',
+              'ON_PROGRESS' => 'Sedang diproses',
+              default       => 'Menunggu',
+            };
+          @endphp
+          <span class="badge border fw-normal px-3 py-2 rounded-pill {{ $badgeClass }}" style="font-size:0.7rem; flex-shrink:0;">
+            {{ $badgeLabel }}
+          </span>
         </div>
 
-        <!-- Form Tambah Komentar -->
-        <div class="row mt-5">
-            <div class="col-md-8 mx-auto">
-                <div class="card shadow-lg comment-form border-0">
-                    <div class="card-body p-4">
-                        <h4 class="card-title text-center mb-4">Tambah Komentar 💡</h4>
-                        <form action="{{ route('report.comment', $report->id) }}" method="post">
-                            @csrf
-                            <div class="form-floating mb-3">
-                                <textarea 
-                                    class="form-control @error('comment') is-invalid @enderror" 
-                                    id="comment" 
-                                    name="comment" 
-                                    style="height: 150px;" 
-                                    placeholder="Tulis komentar Anda di sini..."
-                                    required
-                                ></textarea>
-                                <label for="comment">Tulis komentar Anda 📝</label>
-                                @error('comment')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                            <button type="submit" class="btn btn-primary w-100 py-2">
-                                Kirim Komentar 🚀
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            </div>
+        <div style="border-top:0.5px solid #f0f0f0; padding-top:12px;">
+          <table style="width:100%; font-size:0.825rem;">
+            <tr>
+              <td class="text-secondary py-1" style="width:90px;">Penulis</td>
+              <td class="text-dark py-1">{{ old('user', $report->user->email) ?? 'Tidak tersedia' }}</td>
+            </tr>
+            <tr>
+              <td class="text-secondary py-1">Tanggal</td>
+              <td class="text-dark py-1">{{ old('date', $report->created_at->format('d M Y')) ?? '-' }}</td>
+            </tr>
+          </table>
         </div>
+      </div>
+
+      {{-- Komentar --}}
+      <p class="text-secondary mb-3" style="font-size:0.75rem; letter-spacing:0.05em; text-transform:uppercase; font-weight:500;">
+        Komentar
+      </p>
+
+      @forelse ($comments as $comment)
+      <div class="border rounded-3 p-4 bg-white mb-2">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <span class="text-dark fw-medium" style="font-size:0.825rem;">{{ $comment['user']['email'] }}</span>
+          <span class="text-secondary" style="font-size:0.775rem;">{{ $comment->created_at->diffForHumans() }}</span>
+        </div>
+        <p class="mb-0 text-dark" style="font-size:0.85rem; line-height:1.6;">{{ $comment->comment }}</p>
+      </div>
+      @empty
+      <div class="border rounded-3 p-4 bg-white mb-4 text-center">
+        <p class="text-secondary mb-0" style="font-size:0.875rem;">Belum ada komentar.</p>
+      </div>
+      @endforelse
+
+      {{-- Form komentar --}}
+      <div class="border rounded-3 p-4 bg-white mt-4">
+        <p class="text-secondary mb-3" style="font-size:0.75rem; letter-spacing:0.05em; text-transform:uppercase; font-weight:500;">
+          Tambah komentar
+        </p>
+        <form action="{{ route('report.comment', $report->id) }}" method="POST">
+          @csrf
+          <div class="mb-3">
+            <textarea
+              class="form-control @error('comment') is-invalid @enderror"
+              id="comment"
+              name="comment"
+              rows="4"
+              placeholder="Tulis komentar Anda..."
+              style="font-size:0.85rem; resize:vertical;"
+              required
+            ></textarea>
+            @error('comment')
+              <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
+          </div>
+          <button type="submit" class="btn btn-dark px-4" style="font-size:0.825rem;">
+            Kirim komentar
+          </button>
+        </form>
+      </div>
+
     </div>
+  </div>
 </div>
+
 @endsection
-
-@push('scripts')
-<script>
-            
-
-    // Optional: Add any additional interactivity if needed
-    document.addEventListener('DOMContentLoaded', function() {
-        const commentCards = document.querySelectorAll('.comment-card');
-        commentCards.forEach((card, index) => {
-            card.style.animationDelay = `${index * 0.1}s`;
-        });
-    });
-</script>
-@endpush

@@ -1,144 +1,149 @@
 @extends('templates.app')
-
 @section('content')
-<div class="container mt-5">
-    <div class="row">
-        <div class="col-12 mb-4">
-            <!-- Form untuk pencarian -->
-            <form method="GET" action="{{ route('response') }}" class="row g-3">
-                <div class="col-md-10">
-                    <label for="province-search" class="form-label">Pilih Provinsi:</label>
-                    <select name="province" id="province-search" class="form-select">
-                        <option value="">Semua Provinsi</option>
-                    </select>
-                </div>
-                <div class="col-md-2 align-self-end">
-                    <button type="submit" class="btn btn-primary w-100">Cari</button>
-                </div>
-            </form>
 
-            <!-- Form untuk ekspor -->
-            <form method="GET" action="{{ route('report.export') }}" class="row g-3">
-                <div class="col-md-4">
-                    <label for="province-export" class="form-label">Pilih Provinsi untuk Export:</label>
-                    <select name="province" id="province-export" class="form-select">
-                        <option value="">Semua Provinsi</option>
-                        <!-- Option lainnya akan dimuat di sini -->
-                    </select>
-                </div>
-                <div class="col-md-12 mt-3">
-                    <button type="submit" class="btn btn-primary w-100" id="export-button" disabled>Export</button>
-                </div>
-            </form>
-        </div>
+<div class="container py-5">
 
-        <div class="col-12">
-            <div class="table-responsive">
-                <table class="table table-bordered">
-                    <thead class="table-primary">
-                        <tr>
-                            <th scope="col">#</th>
-                            <th scope="col">Gambar & Pengirim</th>
-                            <th scope="col">Provinsi</th>
-                            <th scope="col">Deskripsi</th>
-                            <th scope="col">Voting</th>
-                            <th scope="col">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($responses as $index => $report)
-                        <tr>
-                            <td>{{ $index + 1 }}</td>
-                            <td>
-                                <div class="d-flex align-items-center">
-                                    <img src="{{ asset('assets/images/' . ($report->image ?? 'default.jpg')) }}" 
-                                         alt="Image of {{ $report->name ?? 'No Name' }}" 
-                                         class="img-thumbnail me-3" 
-                                         style="width: 70px; height: 70px; object-fit: cover;">
-                                    <span>{{ $report['user']['email'] ?? 'Nama tidak tersedia' }}</span>
-                                </div>
-                            </td>
-                            <td id="province-{{ $report->id }}">Memuat...</td>
-                            <td>{{ $report->description ?? 'Deskripsi tidak tersedia' }}</td>
-                            <td>
-                                <span class="me-3"><i class="bi bi-eye me-1"></i>{{ $report->voting ?? '0' }}</span>
-                            </td>
-                            <td>
-                                <!-- Mengubah link ke response.show -->
-                                <a href="{{ route('response.show', ['id' => $report->id]) }}" class="btn btn-primary">Detail</a>
-                            </td>
-                        </tr>
-                        @empty
-                        <tr>
-                            <td colspan="5" class="text-center">Tidak ada laporan yang tersedia.</td>
-                        </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </div>
+  {{-- Filter & Export --}}
+  <div class="row g-4 mb-5">
+
+    {{-- Search --}}
+    <div class="col-12">
+      <div class="border rounded-3 p-4 bg-white">
+        <p class="text-secondary mb-3" style="font-size:0.75rem; letter-spacing:0.05em; text-transform:uppercase; font-weight:500;">Filter laporan</p>
+        <form method="GET" action="{{ route('response') }}" class="row g-3">
+          <div class="col-md-10">
+            <label for="province-search" class="form-label text-secondary" style="font-size:0.825rem;">Pilih provinsi</label>
+            <select name="province" id="province-search" class="form-select" style="font-size:0.85rem;">
+              <option value="">Semua provinsi</option>
+            </select>
+          </div>
+          <div class="col-md-2 align-self-end">
+            <button type="submit" class="btn btn-dark w-100" style="font-size:0.825rem;">Cari</button>
+          </div>
+        </form>
+      </div>
     </div>
-</div>
 
-@push('style')
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-@endpush
+    {{-- Export --}}
+    <div class="col-12">
+      <div class="border rounded-3 p-4 bg-white">
+        <p class="text-secondary mb-3" style="font-size:0.75rem; letter-spacing:0.05em; text-transform:uppercase; font-weight:500;">Export data</p>
+        <form method="GET" action="{{ route('report.export') }}" class="row g-3">
+          <div class="col-md-6">
+            <label for="province-export" class="form-label text-secondary" style="font-size:0.825rem;">Pilih provinsi untuk export</label>
+            <select name="province" id="province-export" class="form-select" style="font-size:0.85rem;">
+              <option value="">Semua provinsi</option>
+            </select>
+          </div>
+          <div class="col-md-3 align-self-end">
+            <button type="submit" class="btn btn-outline-dark w-100" id="export-button" disabled style="font-size:0.825rem;">
+              <i class="bi bi-download me-1"></i> Export
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+  {{-- Tabel --}}
+  <p class="text-secondary mb-3" style="font-size:0.75rem; letter-spacing:0.05em; text-transform:uppercase; font-weight:500;">Daftar laporan</p>
+  <div class="border rounded-3 overflow-hidden bg-white">
+    <div class="table-responsive">
+      <table class="table mb-0" style="font-size:0.85rem;">
+        <thead style="background:#f8f9fa; border-bottom:1px solid #e9ecef;">
+          <tr>
+            <th class="px-4 py-3 text-secondary fw-normal" style="font-size:0.75rem; letter-spacing:0.04em; text-transform:uppercase;">#</th>
+            <th class="px-4 py-3 text-secondary fw-normal" style="font-size:0.75rem; letter-spacing:0.04em; text-transform:uppercase;">Pengirim</th>
+            <th class="px-4 py-3 text-secondary fw-normal" style="font-size:0.75rem; letter-spacing:0.04em; text-transform:uppercase;">Provinsi</th>
+            <th class="px-4 py-3 text-secondary fw-normal" style="font-size:0.75rem; letter-spacing:0.04em; text-transform:uppercase;">Deskripsi</th>
+            <th class="px-4 py-3 text-secondary fw-normal" style="font-size:0.75rem; letter-spacing:0.04em; text-transform:uppercase;">Voting</th>
+            <th class="px-4 py-3 text-secondary fw-normal" style="font-size:0.75rem; letter-spacing:0.04em; text-transform:uppercase;">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          @forelse($responses as $index => $report)
+          <tr style="border-bottom:0.5px solid #f0f0f0;">
+            <td class="px-4 py-3 text-secondary">{{ $index + 1 }}</td>
+            <td class="px-4 py-3">
+              <div class="d-flex align-items-center gap-3">
+                <img src="{{ asset('assets/images/' . ($report->image ?? 'default.jpg')) }}"
+                     alt="{{ $report->name ?? 'No Name' }}"
+                     style="width:40px; height:40px; object-fit:cover; border-radius:8px; border:0.5px solid #e9ecef;">
+                <span class="text-secondary" style="font-size:0.825rem;">{{ $report['user']['email'] ?? 'Tidak tersedia' }}</span>
+              </div>
+            </td>
+            <td class="px-4 py-3 text-secondary" id="province-{{ $report->id }}">
+              <span class="text-secondary" style="font-size:0.8rem;">Memuat...</span>
+            </td>
+            <td class="px-4 py-3" style="max-width:260px;">
+              <span class="text-dark" style="font-size:0.825rem; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">
+                {{ $report->description ?? 'Tidak tersedia' }}
+              </span>
+            </td>
+            <td class="px-4 py-3">
+              <span class="text-secondary" style="font-size:0.825rem;">
+                <i class="bi bi-eye me-1"></i>{{ $report->voting ?? 0 }}
+              </span>
+            </td>
+            <td class="px-4 py-3">
+              <a href="{{ route('response.show', ['id' => $report->id]) }}"
+                 class="btn btn-sm btn-outline-dark px-3"
+                 style="font-size:0.775rem;">Detail</a>
+            </td>
+          </tr>
+          @empty
+          <tr>
+            <td colspan="6" class="text-center text-secondary py-5" style="font-size:0.875rem;">
+              Tidak ada laporan yang tersedia.
+            </td>
+          </tr>
+          @endforelse
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
 
 @push('script')
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const provinceSelectSearch = document.getElementById('province-search');
-        const provinceSelectExport = document.getElementById('province-export');
-        const exportButton = document.getElementById('export-button');
-        const reports = @json($responses);
-        let availableProvinces = [];  // Menyimpan provinsi yang ada di dalam tabel
+document.addEventListener('DOMContentLoaded', function () {
+  const provinceSelectSearch = document.getElementById('province-search');
+  const provinceSelectExport = document.getElementById('province-export');
+  const exportButton = document.getElementById('export-button');
+  const reports = @json($responses);
+  let availableProvinces = [];
 
-        // Ambil data provinsi yang ada dalam tabel
-        reports.forEach(report => {
-            const provinceId = report.province;
-            if (!availableProvinces.includes(provinceId)) {
-                availableProvinces.push(provinceId);
-            }
-        });
+  reports.forEach(report => {
+    if (!availableProvinces.includes(report.province)) {
+      availableProvinces.push(report.province);
+    }
+  });
 
-        // Mengambil data provinsi dari API untuk dropdown pencarian
-        fetch("https://www.emsifa.com/api-wilayah-indonesia/api/provinces.json")
-            .then(response => response.json())
-            .then(data => {
-                // Untuk pencarian (province-search)
-                data.forEach(province => {
-                    const option = document.createElement('option');
-                    option.value = province.id;
-                    option.textContent = province.name;
-                    provinceSelectSearch.appendChild(option);
-                });
+  fetch("https://www.emsifa.com/api-wilayah-indonesia/api/provinces.json")
+    .then(r => r.json())
+    .then(data => {
+      data.forEach(province => {
+        const opt1 = document.createElement('option');
+        opt1.value = province.id;
+        opt1.textContent = province.name;
+        provinceSelectSearch.appendChild(opt1);
 
-                // Untuk ekspor (province-export) hanya provinsi yang ada dalam tabel
-                data.forEach(province => {
-                    if (availableProvinces.includes(province.id)) {
-                        const option = document.createElement('option');
-                        option.value = province.id;
-                        option.textContent = province.name;
-                        provinceSelectExport.appendChild(option);
-                    }
-                });
-            })
-            .catch(error => {
-                console.error('Error fetching provinces:', error);
-            });
+        if (availableProvinces.includes(province.id)) {
+          const opt2 = document.createElement('option');
+          opt2.value = province.id;
+          opt2.textContent = province.name;
+          provinceSelectExport.appendChild(opt2);
+        }
+      });
+    })
+    .catch(err => console.error('Error:', err));
 
-        // Menambahkan event listener untuk dropdown ekspor untuk mengaktifkan/menonaktifkan tombol export
-        provinceSelectExport.addEventListener('change', function() {
-            const selectedProvince = provinceSelectExport.value;
-
-            if (selectedProvince === "" || availableProvinces.includes(selectedProvince)) {
-                exportButton.disabled = false;  // Aktifkan tombol Export jika provinsi valid dipilih
-            } else {
-                exportButton.disabled = true;   // Nonaktifkan tombol Export jika tidak ada provinsi yang valid dipilih
-            }
-        });
-    });
+  provinceSelectExport.addEventListener('change', function () {
+    exportButton.disabled = !(this.value === '' || availableProvinces.includes(this.value));
+  });
+});
 </script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 @endpush
 @endsection

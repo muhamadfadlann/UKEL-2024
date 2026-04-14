@@ -41,5 +41,15 @@ class UserSeeder extends Seeder
             ]
         );
 
+        User::firstOrCreate(
+            ['email' => 'fadlan@gmail.com'],
+            [
+                'name' => 'Fadlan',
+                'password' => Hash::make('fadlan1234'),
+                'role' => 'HEAD_STAFF',
+            ]
+        );
+
+
     }
 }
